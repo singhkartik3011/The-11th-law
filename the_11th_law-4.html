@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE 11TH LAW — Room 01</title>
+<style>
+:root{--bg:#080a13;--panel:#111526;--line:#2c3150;--cyan:#67f3ff;--purple:#a78bfa;--text:#e9edff;--muted:#929ab9;--gold:#f5d98a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#191633 0%,var(--bg) 58%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;justify-content:center}
+button{font:inherit;color:inherit;background:#191e32;border:1px solid #3a4265;border-radius:12px;padding:11px 15px;cursor:pointer;transition:.15s}button:hover{border-color:var(--cyan);box-shadow:0 0 14px #67f3ff22}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px} .panel{transition:border-color .2s,box-shadow .2s}.panel:hover{border-color:#41496b}button:active{transform:scale(.97)}button.primary{background:linear-gradient(120deg,#55418a,#176579);border-color:#8e8bff}
+#app{width:min(100%,900px);padding:18px 14px 28px}.brand{letter-spacing:.23em;color:var(--cyan);font-size:12px;font-weight:700}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.top h1{font-size:clamp(22px,5vw,35px);letter-spacing:.12em;margin:4px 0}.top small{color:var(--muted)}.screen{display:none}.screen.active{display:block}.panel{background:linear-gradient(145deg,#13182aee,#0e1220ee);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 16px 45px #0005}.hero{padding:clamp(20px,6vw,48px);text-align:center}.hero h2{font-size:clamp(28px,7vw,52px);letter-spacing:.13em;line-height:1.05;margin:15px 0}.hero p{max-width:560px;margin:14px auto;color:#b7bfdc}.hero .buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}.eyebrow{color:var(--purple);letter-spacing:.18em;font-size:11px;font-weight:700}
+#gameLayout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.gamebar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.gamebar h2{font-size:17px;letter-spacing:.12em;margin:0}.status{color:var(--cyan);font-size:12px;letter-spacing:.08em}
+#boardWrap{padding:8px;background:#090d18;border:1px solid #303754;border-radius:16px;position:relative;overflow:hidden}canvas{display:block;width:100%;height:auto;touch-action:none}.side{display:grid;gap:12px}.laws h3,.controls h3{margin:0 0 10px;font-size:12px;letter-spacing:.15em;color:var(--purple)}.laws ol{padding-left:22px;margin:0;color:#d4daf5}.laws li{padding:4px 0}.hint{color:var(--muted);font-size:13px;margin:10px 0 0}.message{min-height:42px;color:var(--gold);padding:10px 2px;font-size:13px}.touch{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:6px;justify-content:center;margin:8px auto}.touch button{padding:0;font-size:20px;background:#171d31}.touch .up{grid-column:2}.touch .left{grid-column:1;grid-row:2}.touch .down{grid-column:2;grid-row:2}.touch .right{grid-column:3;grid-row:2}.touch .look{grid-column:1/4;grid-row:3;font-size:12px;letter-spacing:.08em;color:var(--cyan);padding:8px}.foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#737d9e;font-size:11px;margin-top:12px}
+.modalText{max-width:620px;margin:auto;color:#c6cdeb}.modalText h3{color:var(--cyan)}.levelgrid{display:flex;justify-content:center;gap:12px;margin:20px}.level{min-width:110px}.locked{opacity:.35;cursor:not-allowed}
+@media(min-width:760px){#gameLayout{grid-template-columns:minmax(0,1fr) 260px}.touch{margin-top:0}.side{align-content:start}}
+</style>
+</head>
+<body><main id="app">
+<header class="top"><div><div class="brand">A ROOM OUTSIDE REALITY</div><h1>THE 11TH LAW</h1><small>LOGIC IS THE ONLY WAY OUT.</small><div style="margin-top:6px;color:#a78bfa;font-size:11px;letter-spacing:.12em">DEVELOPED BY KARTIK SINGH</div></div><button id="menuBtn" aria-label="Main menu">☰</button></header>
+<section id="menu" class="screen active"><div class="panel hero"><div class="eyebrow">EXPERIMENT 001 · OBSERVATION</div><h2>WHAT YOU SEE<br>IS NOT WHAT MOVES.</h2><p>Reality obeys rules. Some are written on the wall. One is hidden in plain sight. Discover it, and the room will let you leave.</p><div class="buttons"><button class="primary" id="startBtn">ENTER ROOM 01</button><button id="tutorialBtn">HOW TO PLAY</button><button id="selectBtn">LEVEL SELECT</button></div></div></section>
+<section id="tutorial" class="screen"><div class="panel modalText"><div class="eyebrow">FIELD GUIDE</div><h2>HOW TO PLAY</h2><p>Move through the room, push the cube, and use the mirror to test the laws. The door opens only when the button is pressed.</p><h3>Controls</h3><p><b>Desktop:</b> WASD or Arrow Keys to move. Space toggles your gaze. R restarts the room. Esc opens menu.</p><p><b>Touch:</b> Use the directional pad. Tap <b>GAZE: ON/OFF</b> to change whether you are observing.</p><p>Watch the status readout and the mirror's glow. The laws are consistent; every change is a clue.</p><div class="buttons"><button class="primary" id="tutorialStart">I UNDERSTAND</button><button id="tutorialBack">BACK</button></div></div></section>
+<section id="select" class="screen"><div class="panel hero"><div class="eyebrow">CHAMBER INDEX</div><h2>LEVEL SELECT</h2><div class="levelgrid"><button class="level primary" id="level1">01 · THE OBSERVER</button><button class="level locked" disabled>02 · LOCKED</button><button class="level locked" disabled>03 · LOCKED</button></div><button id="selectBack">BACK</button></div></section>
+<section id="game" class="screen"><div id="gameLayout"><div><div class="panel gamebar"><h2>ROOM 01 — THE OBSERVER</h2><span class="status" id="status">OBSERVATION: OFF</span><div><button id="restartBtn">↻ RESTART</button><button id="hintBtn">? CLUE</button></div></div><div id="boardWrap"><canvas id="board" width="600" height="480" aria-label="Puzzle room"></canvas></div><div class="message" id="message">The room is silent. The cube waits.</div><div class="panel"><div class="touch"><button class="up" data-move="0,-1">▲</button><button class="left" data-move="-1,0">◀</button><button class="down" data-move="0,1">▼</button><button class="right" data-move="1,0">▶</button><button class="look" id="gazeBtn">GAZE: OFF · TAP TO TOGGLE</button></div></div><div class="foot"><span>WASD / ARROWS · SPACE: GAZE · R: RESET</span><span>ROOM 01 / 11 · DEVELOPED BY KARTIK SINGH</span></div></div>
+<aside class="side"><div class="panel laws"><h3>KNOWN LAWS</h3><ol><li>The door opens while the button is pressed.</li><li>The cube can be moved only while it is observed.</li><li>The mirror reflects your observation.</li></ol><p class="hint">A mirror does not merely show a room. It changes what counts as seen.</p></div><div class="panel controls"><h3>EXPERIMENT LOG</h3><p id="log" class="hint">Try toggling your gaze. Notice the cube's state.</p><p class="hint">Goal: press the button with the cube, then reach the door.</p></div></aside></div></section>
+<section id="win" class="screen"><div class="panel hero"><div class="eyebrow">LAW ACCEPTED</div><h2>ROOM<br>RESOLVED.</h2><p>You escaped Chamber 01. Observation was not a passive act.</p><div class="buttons"><button class="primary" id="againBtn">PLAY AGAIN</button><button id="winMenuBtn">MAIN MENU</button></div><small style="color:var(--muted)">More chambers will be built after your feedback.</small><div style="margin-top:16px;color:#a78bfa;font-size:12px;letter-spacing:.12em">DEVELOPED BY KARTIK SINGH</div></div></section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), canvas=$('board'),ctx=canvas.getContext('2d');
+const W=10,H=8,T=60;
+let player,cube,button,door,mirror,gaze,won,steps,clueUsed;
+const initial={player:{x:1,y:6},cube:{x:3,y:3},button:{x:7,y:2},door:{x:8,y:6},mirror:{x:5,y:3,face:'/'},gaze:false};
+function reset(){player={...initial.player};cube={...initial.cube};button={...initial.button};door={...initial.door};mirror={...initial.mirror};gaze=false;won=false;steps=0;clueUsed=false;$('message').textContent='The room is silent. The cube waits.';$('log').textContent='Try toggling your gaze. Notice the cube’s state.';update();draw();}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');if(id==='game')draw();}
+function update(){const pressed=cube.x===button.x&&cube.y===button.y;$('status').textContent='OBSERVATION: '+(gaze?'ON':'OFF')+' · BUTTON: '+(pressed?'PRESSED':'IDLE');$('gazeBtn').textContent='GAZE: '+(gaze?'ON':'OFF')+' · TAP TO TOGGLE';$('gazeBtn').style.borderColor=gaze?'var(--cyan)':'#3a4265';}
+function inside(x,y){return x>=0&&x<W&&y>=0&&y<H;}
+function wall(x,y){return !inside(x,y)||x===0||y===0||x===W-1||y===H-1;}
+function lineObserved(){// Gaze is the player's direct observation; mirror creates a reflected observation ray.
+ if(!gaze)return false;
+ // Direct gaze: the player is facing the cube along the same row or column.
+ const direct=player.facing&&((player.facing.x===0&&cube.x===player.x&&Math.sign(cube.y-player.y)===player.facing.y)||(player.facing.y===0&&cube.y===player.y&&Math.sign(cube.x-player.x)===player.facing.x));
+ // Reflected gaze: the slash mirror reflects the player's position vector.
+ // For '/' reflection (x,y) -> (-y,-x); the reflected ray must line up with the cube.
+ const px=player.x-mirror.x, py=player.y-mirror.y;
+ const rx=mirror.face==='/'?-py:py, ry=mirror.face==='/'?-px:px;
+ const cx=cube.x-mirror.x, cy=cube.y-mirror.y;
+ const cross=rx*cy-ry*cx, dot=rx*cx+ry*cy;
+ const inMirrorRay=(Math.abs(rx)+Math.abs(ry)>0)&&cross===0&&dot>0;
+ return !!direct||inMirrorRay;
+}
+function move(dx,dy){if(!$('game').classList.contains('active')||won)return;player.facing={x:dx,y:dy};let nx=player.x+dx,ny=player.y+dy;if(wall(nx,ny))return;
+ if(nx===cube.x&&ny===cube.y){if(!lineObserved()){$('message').textContent='The cube is inert. It must be observed to move.';$('log').textContent='Your gaze is not reaching the cube. Try a different position or use the mirror.';return;}
+ let cx=cube.x+dx,cy=cube.y+dy;if(wall(cx,cy)|| (cx===button.x&&cy===button.y&&false))return;
+ if(cx===player.x&&cy===player.y)return;cube.x=cx;cube.y=cy;$('message').textContent='The observed cube shifts. Reality accepts the change.';$('log').textContent='Observation enabled movement. The button responds to the cube.';}
+ player.x=nx;player.y=ny;steps++;const pressed=cube.x===button.x&&cube.y===button.y;
+ if(pressed)$('message').textContent='BUTTON PRESSED. The door’s seal is dissolving.';
+ if(pressed&&player.x===door.x&&player.y===door.y){won=true;show('win');}
+ update();draw();}
+function toggle(){if(won)return;gaze=!gaze;player.facing=player.facing||{x:1,y:0};$('message').textContent=gaze?'You begin observing. Look for the mirror’s reflected line.':'Observation withdrawn. The room returns to stillness.';$('log').textContent=gaze?'The cube is observed only when your direct gaze faces it or the mirror reflects your line of sight onto it.':'Gaze is currently inactive.';update();draw();}
+function hint(){clueUsed=true;$('message').textContent='CLUE: CLUE: With GAZE ON, the cube can be observed directly while you face it—or by a slash-mirror reflection. Use the cube to press the button at (7,2), then reach the door at (8,6).';$('log').textContent='Try GAZE ON. Face the cube directly, or stand at a position whose gaze is reflected by the slash mirror onto the cube. Push it to the button (7,2).';}
+function draw(){ctx.clearRect(0,0,600,480);const grad=ctx.createRadialGradient(300,220,20,300,220,420);grad.addColorStop(0,'#171b35');grad.addColorStop(1,'#070a13');ctx.fillStyle=grad;ctx.fillRect(0,0,600,480);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let px=x*T,py=y*T;ctx.fillStyle=wall(x,y)?'#090d19':'#11172a';ctx.fillRect(px,py,T,T);ctx.strokeStyle='#242b46';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,T-1,T-1);if(!wall(x,y)){ctx.fillStyle='#1b2340';ctx.fillRect(px+5,py+5,2,2);}}
+ // Button
+ const bp=button.x*T+T/2,by=button.y*T+T/2,pressed=cube.x===button.x&&cube.y===button.y;ctx.beginPath();ctx.arc(bp,by,17,0,Math.PI*2);ctx.fillStyle=pressed?'#67f3ff':'#293452';ctx.fill();ctx.strokeStyle=pressed?'#aafaff':'#59658b';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=pressed?'#eaffff':'#8e9bbd';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('BTN',bp,by+4);
+ // door
+ const dx=door.x*T,dy=door.y*T;ctx.fillStyle=pressed?'#123b47':'#322044';ctx.fillRect(dx+8,dy+5,T-16,T-10);ctx.strokeStyle=pressed?'#67f3ff':'#a78bfa';ctx.lineWidth=3;ctx.strokeRect(dx+8,dy+5,T-16,T-10);ctx.fillStyle=pressed?'#67f3ff':'#a78bfa';ctx.font='10px system-ui';ctx.fillText(pressed?'OPEN':'SEALED',dx+T/2,dy+T/2+3);
+ // mirror
+ let mx=mirror.x*T,my=mirror.y*T;ctx.fillStyle='#172d43';ctx.fillRect(mx+8,my+8,T-16,T-16);ctx.strokeStyle='#67f3ff';ctx.lineWidth=3;ctx.strokeRect(mx+8,my+8,T-16,T-16);ctx.beginPath();ctx.moveTo(mx+12,my+T-12);ctx.lineTo(mx+T-12,my+12);ctx.stroke();ctx.fillStyle='#b9faff';ctx.font='10px system-ui';ctx.fillText('M',mx+T/2,my+T-3);
+ // reflected hint ray when gaze active
+ if(gaze){ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#67f3ff55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mx+T/2,my+T/2);ctx.lineTo(600,Math.max(0,my+T/2-(600-(mx+T/2))));ctx.stroke();ctx.restore();}
+ // cube
+ let cx=cube.x*T,cy=cube.y*T;let observed=lineObserved();ctx.shadowBlur=observed?20:8;ctx.shadowColor=observed?'#67f3ff':'#a78bfa';ctx.fillStyle=observed?'#2a8795':'#4c3d73';ctx.fillRect(cx+9,cy+9,T-18,T-18);ctx.strokeStyle=observed?'#aaffff':'#b6a3ef';ctx.lineWidth=2;ctx.strokeRect(cx+9,cy+9,T-18,T-18);ctx.shadowBlur=0;ctx.fillStyle='#e7eaff';ctx.font='bold 11px system-ui';ctx.fillText(observed?'SEEN':'CUBE',cx+T/2,cy+T/2+4);
+ // player
+ let px=player.x*T,py=player.y*T;ctx.shadowBlur=16;ctx.shadowColor='#a78bfa';ctx.fillStyle='#c4b5fd';ctx.beginPath();ctx.arc(px+T/2,py+T/2,15,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#111426';ctx.beginPath();ctx.arc(px+T/2+3,py+T/2-3,4,0,Math.PI*2);ctx.fill();
+ if(gaze&&player.facing){ctx.strokeStyle='#a78bfa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px+T/2,py+T/2);ctx.lineTo(px+T/2+player.facing.x*24,py+T/2+player.facing.y*24);ctx.stroke();}
+}
+document.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='escape'){show('menu');return;}if(k==='r'){reset();return;}if(k===' '){toggle();return;}if(k==='arrowup'||k==='w')move(0,-1);if(k==='arrowdown'||k==='s')move(0,1);if(k==='arrowleft'||k==='a')move(-1,0);if(k==='arrowright'||k==='d')move(1,0);});
+document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.move.split(',').map(Number);move(x,y)}));
+$('gazeBtn').onclick=toggle;$('startBtn').onclick=()=>{reset();show('game')};$('tutorialBtn').onclick=()=>show('tutorial');$('tutorialStart').onclick=()=>{reset();show('game')};$('tutorialBack').onclick=()=>show('menu');$('selectBtn').onclick=()=>show('select');$('selectBack').onclick=()=>show('menu');$('level1').onclick=()=>{reset();show('game')};$('menuBtn').onclick=()=>show('menu');$('restartBtn').onclick=reset;$('hintBtn').onclick=hint;$('againBtn').onclick=()=>{reset();show('game')};$('winMenuBtn').onclick=()=>show('menu');reset();
+})();
+</script></body></html>
