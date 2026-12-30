@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE 11TH LAW — Alpha Tournament Edition</title>
+<style>
+:root{--bg:#070914;--panel:#11182b;--line:#303d62;--cyan:#68f1ff;--violet:#ad91ff;--gold:#f5d98a;--text:#eef1ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#29204d 0,#0b1020 42%,#060811 100%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+#app{max-width:1040px;margin:auto;padding:16px 14px 30px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.brand{font-size:10px;letter-spacing:.28em;color:var(--cyan);font-weight:800}.top h1{font-size:clamp(24px,5vw,39px);letter-spacing:.13em;margin:2px 0}.credit{font-size:10px;letter-spacing:.17em;color:var(--violet)}
+.panel{background:linear-gradient(145deg,#151c32f5,#0b1020f5);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 18px 50px #0008}.screen{display:none}.screen.active{display:block}.hero{text-align:center;padding:clamp(25px,7vw,62px)}.eyebrow{color:var(--violet);font-size:11px;letter-spacing:.22em;font-weight:800}.hero h2{font-size:clamp(34px,8vw,62px);letter-spacing:.12em;line-height:1.02;margin:16px 0}.hero p{max-width:650px;margin:14px auto;color:#c0c9e5}button{font:inherit;color:var(--text);background:#1a2340;border:1px solid #46547e;border-radius:12px;padding:11px 15px;cursor:pointer;transition:.16s}button:hover{border-color:var(--cyan);box-shadow:0 0 16px #68f1ff22}button:active{transform:scale(.97)}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.primary{background:linear-gradient(120deg,#624b9c,#116b79);border-color:#8e9aff}.buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}.muted{font-size:12px;color:#8995b8}
+#layout{display:grid;gap:12px}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.bar h2{font-size:15px;letter-spacing:.1em;margin:0}.status{font-size:11px;color:var(--cyan);letter-spacing:.07em}#boardWrap{background:#070c18;border:1px solid #34415f;border-radius:16px;padding:7px;overflow:hidden}canvas{display:block;width:100%;height:auto;touch-action:none}.side{display:grid;gap:12px}.side h3{font-size:11px;letter-spacing:.18em;color:var(--violet);margin:0 0 7px}.side p{color:#c4cde7;font-size:13px;margin:5px 0}.message{min-height:44px;color:var(--gold);padding:9px 3px;font-size:13px}.pad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;margin:5px auto}.pad button{height:47px;padding:0;font-size:20px}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.pad .action{grid-column:1/4;grid-row:3;height:auto;padding:9px;font-size:12px;color:var(--cyan)}.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:20px 0}.levels button{min-height:57px;text-align:left}.levels button:disabled{opacity:.32;cursor:not-allowed}.progress{height:7px;background:#222b45;border-radius:9px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#68f1ff);width:0}
+@media(min-width:800px){#layout{grid-template-columns:minmax(0,1fr) 265px}}
+</style></head>
+<body><main id="app">
+<header class="top"><div><div class="brand">A ROOM OUTSIDE REALITY</div><h1>THE 11TH LAW</h1><div class="credit">AN ORIGINAL PUZZLE EXPERIENCE · DEVELOPED BY KARTIK SINGH</div></div><button id="homeBtn" aria-label="Main menu">☰</button></header>
+<section id="menu" class="screen active"><div class="panel hero"><div class="eyebrow">ALPHA TOURNAMENT BUILD</div><h2>11 ROOMS.<br>11 LAWS.</h2><p>Reality is a system. Every chamber has a different rule, and every rule can be understood. Observe, experiment, and earn your way to the final law.</p><div class="buttons"><button class="primary" id="playBtn">ENTER TOURNAMENT</button><button id="selectBtn">CHAMBER SELECT</button><button id="howBtn">HOW TO PLAY</button></div><p class="muted">Keyboard: WASD / arrows · SPACE: chamber ability · R: restart · ESC: menu</p></div></section>
+<section id="select" class="screen"><div class="panel"><div class="eyebrow">CHAMBER INDEX</div><h2>TOURNAMENT PROGRESS</h2><div class="progress"><span id="progressBar"></span></div><p id="progressText" class="muted"></p><div class="levels" id="levelButtons"></div><button id="selectBack">BACK</button></div></section>
+<section id="how" class="screen"><div class="panel"><div class="eyebrow">FIELD GUIDE</div><h2>HOW TO PLAY</h2><p>Move with WASD or arrow keys. On a phone, use the directional pad. The large ability button (or SPACE) activates the current chamber's special mechanic. Push movable blocks by walking into them. Press R to restart any chamber.</p><p>Read the chamber law and objective. Experiment with the special ability, watch the status display, and find a route to the exit. Progress is saved in this browser while the page remains available.</p><button id="howBack">BACK</button></div></section>
+<section id="game" class="screen"><div id="layout"><div><div class="panel bar"><h2 id="roomTitle"></h2><span class="status" id="status"></span><div><button id="restart">↻ RESET</button><button id="clue">? CLUE</button></div></div><div id="boardWrap"><canvas id="board" width="600" height="480" aria-label="Puzzle chamber game board"></canvas></div><div class="message" id="message" aria-live="polite"></div><div class="panel"><div class="pad"><button class="up" data-move="0,-1">▲</button><button class="left" data-move="-1,0">◀</button><button class="down" data-move="0,1">▼</button><button class="right" data-move="1,0">▶</button><button class="action" id="ability">GAZE: OFF</button></div></div><div class="muted">ROOM <span id="roomNo">01</span> / 11 · DEVELOPED BY KARTIK SINGH</div></div><aside class="side"><div class="panel"><h3>CHAMBER LAW</h3><p id="law"></p><h3 style="margin-top:15px">OBJECTIVE</h3><p id="objective"></p></div><div class="panel"><h3>EXPERIMENT LOG</h3><p id="log"></p><p class="muted">One move at a time. Reset any time to try a new approach.</p></div></aside></div></section>
+<section id="win" class="screen"><div class="panel hero"><div class="eyebrow" id="winEyebrow">CHAMBER CLEARED</div><h2 id="winTitle">LAW<br>ACCEPTED.</h2><p id="winText"></p><div class="buttons"><button class="primary" id="nextBtn">NEXT CHAMBER</button><button id="winSelect">CHAMBER SELECT</button><button id="winMenu">MAIN MENU</button></div><div class="credit" style="margin-top:20px">DEVELOPED BY KARTIK SINGH</div></div></section>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d');
+const W=10,H=8,T=60;
+const names=['THE OBSERVER','THE REFLECTION','GRAVITY SHIFT','THE SHADOW','THE TIME LOOP','WEIGHT OF TRUTH','THE INVISIBLE PATH','SOUND CODE','SWITCH MATRIX','THE PARADOX','THE FINAL LAW'];
+const laws=[
+'An object moves only while observed. Your gaze must face the cube. The mirror can redirect observation.',
+'Mirrors redirect the energy beam. Rotate both mirrors until the beam reaches the receiver.',
+'Gravity can be reversed. The core falls toward the floor in the active gravity direction.',
+'Unlit floor is unstable. Turn on the lamp to reveal the safe path.',
+'Your echo repeats a recorded route. Activate the echo to hold the echo plate.',
+'Both pressure plates must be occupied at the same time.',
+'The scanner reveals hidden floor. Without a scan, only the lit safe tiles can be crossed.',
+'The receiver accepts three pads in the displayed order: 1, 2, then 3.',
+'Two floor switches control the security gates. Activate both switches.',
+'Two phases overlap. Shift phase to cross the barrier and move the core.',
+'The final chamber combines observation, switches, phase shifting and pressure logic.'
+];
+const goals=[
+'Push the cube onto the cyan plate, then reach the exit.',
+'Rotate the two mirrors until the beam is aligned, then reach the exit.',
+'Use the gravity switch to bring the core onto the target plate, then exit.',
+'Turn on the lamp and follow the revealed route to the exit.',
+'Activate the echo, then reach the exit while its recorded trace holds the plate.',
+'Push both blocks onto the two plates, then reach the exit.',
+'Activate the scanner and cross the revealed bridge to the exit.',
+'Step on the three numbered pads in order, then reach the exit.',
+'Step on both gold switches to unlock the gate, then reach the exit.',
+'Shift to phase B, move the core onto the target, then exit.',
+'Activate both switches, shift to phase B, place the core on the plate and reach the exit.'
+];
+const defs=[
+{p:[1,6],e:[8,6],blocks:[[3,3]],plates:[[7,2]],walls:[],ability:'GAZE: OFF'},
+{p:[1,6],e:[8,6],blocks:[],plates:[],walls:[],mirrors:[0,1],ability:'ROTATE MIRRORS'},
+{p:[1,2],e:[8,6],blocks:[[5,3]],plates:[[5,6]],walls:[],ability:'FLIP GRAVITY'},
+{p:[1,6],e:[8,1],blocks:[],plates:[],walls:[],ability:'LAMP: OFF'},
+{p:[1,6],e:[8,6],blocks:[],plates:[[7,2]],walls:[],ability:'ECHO: OFF'},
+{p:[1,6],e:[8,6],blocks:[[3,3],[6,4]],plates:[[7,2],[7,5]],walls:[],ability:'WEIGHT TEST'},
+{p:[1,6],e:[8,1],blocks:[],plates:[],walls:[],ability:'SCAN: OFF'},
+{p:[1,6],e:[8,6],blocks:[],plates:[],walls:[],ability:'PLAY SEQUENCE'},
+{p:[1,6],e:[8,1],blocks:[],plates:[],walls:[],ability:'SWITCH STATUS'},
+{p:[1,6],e:[8,6],blocks:[[4,3]],plates:[[7,2]],walls:[],ability:'PHASE: A'},
+{p:[1,6],e:[8,6],blocks:[[4,3]],plates:[[7,2]],walls:[],ability:'PHASE: A'}
+];
+let level=0,unlocked=0,p,blocks,plates,exit,ability=false,phase=0,lamp=false,scan=false,echo=false,sequence=0,switchA=false,switchB=false,gravity=1,mirrors=[],won=false,steps=0,face=[1,0];
+const safePath=new Set(['1,6','2,6','3,6','3,5','3,4','4,4','5,4','6,4','6,3','6,2','7,2','7,1','8,1']);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');if(id==='game')draw()}
+function key(x,y){return x+','+y}function inside(x,y){return x>0&&y>0&&x<W-1&&y<H-1}
+function say(t){$('message').textContent=t;$('log').textContent=t}
+function init(){const d=defs[level];p={x:d.p[0],y:d.p[1]};face=[1,0];blocks=d.blocks.map(a=>({x:a[0],y:a[1]}));plates=d.plates.map(a=>({x:a[0],y:a[1]}));exit={x:d.e[0],y:d.e[1]};mirrors=(d.mirrors||[]).map(v=>v);ability=false;phase=0;lamp=false;scan=false;echo=false;sequence=0;switchA=false;switchB=false;gravity=1;won=false;steps=0;renderInfo();say('The chamber is waiting. Test its law.');draw()}
+function start(n){level=n;init();show('game')}
+function renderInfo(){$('roomTitle').textContent='ROOM '+String(level+1).padStart(2,'0')+' — '+names[level];$('roomNo').textContent=String(level+1).padStart(2,'0');$('law').textContent=laws[level];$('objective').textContent=goals[level];$('ability').textContent=abilityLabel();$('status').textContent=statusText()}
+function abilityLabel(){return ['GAZE: '+(ability?'ON':'OFF'),'ROTATE MIRRORS','FLIP GRAVITY','LAMP: '+(lamp?'ON':'OFF'),'ECHO: '+(echo?'ON':'OFF'),'WEIGHT TEST','SCAN: '+(scan?'ON':'OFF'),'SEQUENCE '+sequence+'/3','SWITCHES '+(Number(switchA)+Number(switchB))+'/2','PHASE: '+(phase?'B':'A'),'FINAL · '+(phase?'PHASE B':'PHASE A')][level]}
+function statusText(){return ['GAZE '+(ability?'ON':'OFF'),'BEAM '+(mirrors[0]===1&&mirrors[1]===0?'ALIGNED':'MISALIGNED'),'GRAVITY '+(gravity===1?'DOWN':'UP'),'LAMP '+(lamp?'ON':'OFF'),'ECHO '+(echo?'ACTIVE':'IDLE'),'PLATES '+plateCount()+'/2','SCAN '+(scan?'ACTIVE':'OFF'),'SEQUENCE '+sequence+'/3','SWITCHES '+(Number(switchA)+Number(switchB))+'/2','PHASE '+(phase?'B':'A'),'SWITCHES '+(Number(switchA)+Number(switchB))+'/2 · PHASE '+(phase?'B':'A')][level]}
+function plateCount(){return plates.filter(q=>blocks.some(b=>b.x===q.x&&b.y===q.y)).length}
+function blockAt(x,y){return blocks.find(b=>b.x===x&&b.y===y)}
+function isObserved(b){if(!ability)return false;let dx=face[0],dy=face[1];return(dx===0&&b.x===p.x&&Math.sign(b.y-p.y)===dy)||(dy===0&&b.y===p.y&&Math.sign(b.x-p.x)===dx)||(p.x===5&&p.y===3&&mirrors.length>0)}
+function floorOpen(x,y){if(!inside(x,y))return false;if(level===3&&!lamp)return key(x,y)==='1,6'||key(x,y)==='8,1';if(level===6&&!scan)return key(x,y)==='1,6'||key(x,y)==='8,1';if((level===9||level===10)&&phase===0&&x>=5&&x<=7&&y>=2&&y<=5)return false;if((level===8||level===10)&&x===5&&y>=1&&y<=5&&!(switchA&&switchB))return false;return true}
+function move(dx,dy){if(won)return;face=[dx,dy];let x=p.x+dx,y=p.y+dy;if(!floorOpen(x,y))return;let b=blockAt(x,y);if(b){if(level===0&&!isObserved(b)){say('The cube is inert. Turn GAZE on and face the cube.');return}if(level===2){if(y<1||y>6)return;b.y+=gravity*2;if(!inside(b.x,b.y))b.y-=gravity*2;say('The core responds to the current gravity direction.')}else{let bx=x+dx,by=y+dy;if(!floorOpen(bx,by)||blockAt(bx,by))return;b.x=bx;b.y=by;say('Block moved. Watch the pressure plates.')}}p.x=x;p.y=y;steps++;
+if(level===7){const pads=[[2,5],[4,3],[6,5]];let idx=pads.findIndex(a=>a[0]===x&&a[1]===y);if(idx>=0){if(idx===sequence)sequence++;else sequence=idx===0?1:0;say('Pad '+(idx+1)+' registered. Sequence progress: '+sequence+'/3.')}} 
+if(level===8||level===10){if(x===2&&y===2)switchA=true;if(x===7&&y===5)switchB=true}
+check();renderInfo();draw()}
+function useAbility(){if(won)return;switch(level){case 0:ability=!ability;say('Gaze '+(ability?'active':'inactive')+'. Face the cube to observe it.');break;case 1:mirrors=mirrors.map(v=>1-v);say('Mirror orientation changed. Check the beam alignment.');break;case 2:gravity*=-1;blocks[0].y=Math.max(1,Math.min(6,blocks[0].y+gravity));say('Gravity reversed. The core shifts in the new direction.');break;case 3:lamp=!lamp;say('Lamp '+(lamp?'on: the safe route is visible.':'off: the route is hidden.'));break;case 4:echo=!echo;say(echo?'Echo active. Its trace holds the distant plate.':'Echo inactive.');break;case 5:say('Push one block onto each cyan plate.');break;case 6:scan=!scan;say(scan?'Scanner active: hidden floor is revealed.':'Scanner inactive.');break;case 7:say('Step on pad 1, then pad 2, then pad 3.');break;case 8:say('Find both gold floor switches. Each one stays activated.');break;case 9:case 10:phase=1-phase;say('Shifted to phase '+(phase?'B':'A')+'.');break}renderInfo();draw();check()}
+function objectiveMet(){let onExit=p.x===exit.x&&p.y===exit.y;switch(level){case 0:return blocks[0].x===7&&blocks[0].y===2&&onExit;case 1:return mirrors[0]===1&&mirrors[1]===0&&onExit;case 2:return blocks[0].y===6&&onExit;case 3:return lamp&&onExit;case 4:return echo&&onExit;case 5:return plateCount()===2&&onExit;case 6:return scan&&onExit;case 7:return sequence===3&&onExit;case 8:return switchA&&switchB&&onExit;case 9:return phase===1&&blocks[0].x===7&&blocks[0].y===2&&onExit;case 10:return switchA&&switchB&&phase===1&&blocks[0].x===7&&blocks[0].y===2&&onExit;default:return false}}
+function check(){if(!objectiveMet()||won)return;won=true;unlocked=Math.max(unlocked,Math.min(10,level+1));$('winEyebrow').textContent=level===10?'TOURNAMENT CHAMPION':'CHAMBER CLEARED';$('winTitle').innerHTML=level===10?'THE 11TH<br>LAW.':'LAW<br>ACCEPTED.';$('winText').textContent=level===10?'All eleven chambers are conquered. You have completed THE 11TH LAW tournament.':'Room '+String(level+1).padStart(2,'0')+' is solved. The next chamber is now unlocked.';$('nextBtn').style.display=level===10?'none':'inline-block';show('win')}
+function clue(){const hints=['Turn GAZE on, stand beside the cube, face it, then push it toward the plate.','Rotate the mirrors. The correct beam alignment is shown by the cyan receiver glow.','Flip gravity, then move the core along its column toward the lower target.','Turn on the lamp before crossing the chamber.','Turn on the echo ability, then make your way to the exit.','Move each block onto a different cyan plate.','Turn on the scanner before crossing the hidden floor.','Visit the numbered pads in ascending order.','Walk over both gold switches; they stay on.','Shift to phase B before moving the core through the phase barrier.','Activate both switches, shift to phase B, place the core on the plate, then exit.'];say('CLUE: '+hints[level])}
+function draw(){ctx.clearRect(0,0,600,480);let bg=ctx.createRadialGradient(300,210,10,300,210,430);bg.addColorStop(0,'#1b2340');bg.addColorStop(1,'#070a14');ctx.fillStyle=bg;ctx.fillRect(0,0,600,480);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let ok=floorOpen(x,y),px=x*T,py=y*T;ctx.fillStyle=ok?'#121b31':'#080c17';ctx.fillRect(px,py,T,T);ctx.strokeStyle='#283653';ctx.strokeRect(px+.5,py+.5,T-1,T-1);if(!ok&&level===6&&scan){ctx.fillStyle='#15515c';ctx.fillRect(px+5,py+5,50,50)}}
+if(level===3&&lamp){safePath.forEach(k=>{let [x,y]=k.split(',').map(Number);ctx.fillStyle='#14505a';ctx.fillRect(x*T+4,y*T+4,52,52)})}
+if(level===6&&scan){for(let y=1;y<7;y++)for(let x=1;x<9;x++){ctx.fillStyle='#16434e';ctx.fillRect(x*T+5,y*T+5,50,50)}}
+plates.forEach(q=>{ctx.beginPath();ctx.arc(q.x*T+30,q.y*T+30,17,0,Math.PI*2);ctx.fillStyle='#1c5a68';ctx.fill();ctx.strokeStyle='#79f5ff';ctx.lineWidth=2;ctx.stroke()});
+if(level===1){ctx.strokeStyle=mirrors[0]===1&&mirrors[1]===0?'#68f1ff':'#8a5ba9';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(80,210);ctx.lineTo(500,210);ctx.stroke();mirrors.forEach((v,i)=>{let x=(3+i*2)*T,y=(2+i*2)*T;ctx.fillStyle='#19445b';ctx.fillRect(x+8,y+8,44,44);ctx.strokeStyle=v?'#68f1ff':'#a78bfa';ctx.beginPath();ctx.moveTo(x+12,y+48);ctx.lineTo(x+48,y+12);ctx.stroke()})}
+if(level===7){[[2,5],[4,3],[6,5]].forEach((a,i)=>{ctx.fillStyle=i<sequence?'#68f1ff':'#6c559d';ctx.beginPath();ctx.arc(a[0]*T+30,a[1]*T+30,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#07101a';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(String(i+1),a[0]*T+30,a[1]*T+35)})}
+if(level===8||level===10){[[2,2],[7,5]].forEach(a=>{ctx.fillStyle='#f5d98a';ctx.fillRect(a[0]*T+17,a[1]*T+17,26,26)})}
+if(level===4&&echo){ctx.strokeStyle='#68f1ff88';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(100,390);ctx.lineTo(450,150);ctx.stroke();ctx.setLineDash([])}
+blocks.forEach(b=>{ctx.shadowBlur=15;ctx.shadowColor='#68f1ff';ctx.fillStyle='#287e8e';ctx.fillRect(b.x*T+9,b.y*T+9,42,42);ctx.strokeStyle='#b8ffff';ctx.lineWidth=2;ctx.strokeRect(b.x*T+9,b.y*T+9,42,42);ctx.shadowBlur=0});
+ctx.fillStyle='#a78bfa';ctx.fillRect(exit.x*T+10,exit.y*T+7,40,46);ctx.strokeStyle='#e7dcff';ctx.strokeRect(exit.x*T+10,exit.y*T+7,40,46);ctx.fillStyle='#0b1020';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('EXIT',exit.x*T+30,exit.y*T+34);
+ctx.shadowBlur=18;ctx.shadowColor='#ad91ff';ctx.fillStyle='#d0c2ff';ctx.beginPath();ctx.arc(p.x*T+30,p.y*T+30,15,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#15152b';ctx.beginPath();ctx.arc(p.x*T+34,p.y*T+26,4,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#d7e1ff';ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillText('CHAMBER '+String(level+1).padStart(2,'0'),12,17)}
+function buildLevels(){let el=$('levelButtons');el.innerHTML='';names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' · '+n;b.disabled=i>unlocked;b.onclick=()=>start(i);el.appendChild(b)});$('progressText').textContent='Unlocked: '+(unlocked+1)+' of 11 chambers';$('progressBar').style.width=((unlocked+1)/11*100)+'%'}
+document.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='escape'){show('menu');return}if(k==='r'){init();return}if(k===' '){useAbility();return}if(k==='w'||k==='arrowup')move(0,-1);if(k==='s'||k==='arrowdown')move(0,1);if(k==='a'||k==='arrowleft')move(-1,0);if(k==='d'||k==='arrowright')move(1,0)});
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{let [x,y]=b.dataset.move.split(',').map(Number);move(x,y)});
+$('ability').onclick=useAbility;$('restart').onclick=init;$('clue').onclick=clue;$('homeBtn').onclick=()=>show('menu');$('playBtn').onclick=()=>start(Math.min(unlocked,10));$('selectBtn').onclick=()=>{buildLevels();show('select')};$('selectBack').onclick=()=>show('menu');$('howBtn').onclick=()=>show('how');$('howBack').onclick=()=>show('menu');$('nextBtn').onclick=()=>start(Math.min(10,level+1));$('winSelect').onclick=()=>{buildLevels();show('select')};$('winMenu').onclick=()=>show('menu');
+buildLevels();init();
+})();
+</script></main></body></html>
